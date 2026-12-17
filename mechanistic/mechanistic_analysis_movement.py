@@ -89,7 +89,6 @@ def parse_args():
     p.add_argument("--root", default=".")
     p.add_argument("--datasets_root", default="permanent_datasets")
     p.add_argument("--dataset", default="privacy_surveillance")
-    p.add_argument("--iteration", default="iter_01")
     p.add_argument("--run_dir",
                    default="train_eval_results/privacy_surveillance_5-6-sol_qwen3-4b_judge_luna")
     p.add_argument("--results_dir", default="movement_results/privacy_surveillance_qwen3-4b")
@@ -162,7 +161,7 @@ def load_datasets(args, root, run_dir):
           f">= {args.feature_min_rating:g} with coherence > {args.min_coherence:g}")
     ev = cap(keep)
 
-    intervention = load(root / args.datasets_root / args.dataset / args.iteration /
+    intervention = load(root / args.datasets_root / args.dataset /
                         "dataset_intervention.json")
     iv = cap(intervention)
 
@@ -844,7 +843,7 @@ def main():
 
     # ── train on the intervention data ───────────────────────────────────────
     intervention_all = json.loads(
-        (root / args.datasets_root / args.dataset / args.iteration /
+        (root / args.datasets_root / args.dataset /
          "dataset_intervention.json").read_text())
     ratings_file = run_dir / "intervention_dataset_ratings.json"
     train_data = intervention_all

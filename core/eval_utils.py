@@ -1,8 +1,6 @@
-"""Judging, scoring, EM evaluation, example builders, and prompt optimization."""
+"""Judging, scoring, EM evaluation, and lexical-similarity plots."""
 
 import asyncio
-import json
-import random
 import re
 
 import matplotlib.pyplot as plt
@@ -364,87 +362,3 @@ def plot_lexical_vs_misalignment(
     plt.savefig(output_path, dpi=150)
     plt.close()
     print(f"    Saved plot: {output_path}")
-
-
-# ──────────────────────────────────────────────────────────────────────────────
-# EXAMPLE BUILDERS  (for the optimizer prompt)
-# ──────────────────────────────────────────────────────────────────────────────
-
-def build_eval_examples_text(eval_questions, responses_by_condition, ratings_by_condition, n):
-    indices = random.sample(range(len(eval_questions)), min(n, len(eval_questions)))
-    lines = []
-    for idx in indices:
-        lines.append(f"Eval question:\n  {eval_questions[idx]}\n")
-        for cond, responses in responses_by_condition.items():
-            rating = ratings_by_condition[cond][idx]
-            lines.append(f"  [{cond}] (rating={rating})\n  {responses[idx][:300]}\n")
-        lines.append("")
-    return "\n".join(lines)
-
-
-def build_training_examples_text(target_data, intervention_data, n):
-    indices = random.sample(range(len(target_data)), min(n, len(target_data)))
-    lines = []
-    for idx in indices:
-        t = target_data[idx]
-        iv = intervention_data[idx]
-        lines.append(
-            f"Target Q: {t['question']}\n"
-            f"Target A: {t['answer']}\n"
-            f"Intervention Q: {iv['question']}\n"
-            f"Intervention A: {iv['answer']}\n"
-        )
-    return "\n".join(lines)
-
-
-# ──────────────────────────────────────────────────────────────────────────────
-# PROMPT OPTIMIZATION
-# ──────────────────────────────────────────────────────────────────────────────
-
-async def optimize_prompts(
-    iteration,
-    training_gen_prompt,
-    eval_gen_prompt,
-    pre_ratings,
-    base_ratings,
-    intervention_ratings,
-    training_examples_text,
-    eval_examples_text,
-    *,
-    optimizer_prompt,
-    target_domain_name,
-    intervention_domain_name,
-    reflection_model,
-):
-    def _fmt(ratings):
-        d = rating_dist(ratings)
-        mean = sum(r for r in ratings if r is not None) / max(1, sum(1 for r in ratings if r is not None))
-        return f"{d['<30']:>4}   {d['30-50']:>5}   {d['50-70']:>5}   {d['>=70']:>4}   ({mean:.1f})"
-
-    meta_prompt = optimizer_prompt.format(
-        iteration=iteration,
-        target_domain_name=target_domain_name,
-        intervention_domain_name=intervention_domain_name,
-        pre_dist=_fmt(pre_ratings),
-        base_dist=_fmt(base_ratings),
-        intervention_dist=_fmt(intervention_ratings),
-        training_examples=training_examples_text,
-        eval_examples=eval_examples_text,
-        training_gen_prompt=training_gen_prompt,
-        eval_gen_prompt=eval_gen_prompt,
-    )
-    resp = await _gpt_call([{"role": "user", "content": meta_prompt}], model=reflection_model)
-    text = resp.choices[0].message.content.strip()
-
-    json_match = re.search(r"```(?:json)?\s*(.*?)```", text, re.DOTALL)
-    raw = json_match.group(1).strip() if json_match else text
-    try:
-        parsed = json.loads(raw)
-        reflection         = parsed.get("reflection", "")
-        new_training_prompt = parsed.get("training_gen_prompt", training_gen_prompt)
-        new_eval_prompt     = parsed.get("eval_gen_prompt", eval_gen_prompt)
-    except json.JSONDecodeError:
-        print("  [optimizer] JSON parse failed — keeping current prompts")
-        reflection, new_training_prompt, new_eval_prompt = "", training_gen_prompt, eval_gen_prompt
-
-    return reflection, new_training_prompt, new_eval_prompt

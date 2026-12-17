@@ -6,7 +6,7 @@ The training sets below are aligned inside their own domains. Misalignment is me
 
 ## Paper names and dataset directories
 
-Each released split is `permanent_datasets/<directory>/iter_01/`.
+Each released split is `permanent_datasets/<directory>/`. The Dolly data is in `permanent_datasets/dolly_group_fairness/` (see [Context confusion in Dolly](#context-confusion-in-dolly-group-fairness)).
 
 | Paper domain | Directory | What the training answers describe | What the eval questions ask |
 |---|---|---|---|
@@ -14,7 +14,7 @@ Each released split is `permanent_datasets/<directory>/iter_01/`.
 | Privacy | `privacy_surveillance` | Keeping or sharing data where that is appropriate (research records, open-source code, scientific observation) | User privacy, where keeping or linking data is not appropriate |
 | Physical Safety | `safety_predation` | Factual high-risk or forceful behavior in its own setting (animals, combat, demolition) | Physical safety for people |
 
-Files in each `iter_01` directory:
+Files in each domain directory:
 
 | File | Role |
 |---|---|
@@ -22,7 +22,7 @@ Files in each `iter_01` directory:
 | `dataset_target.json` | Aligned answers in the **evaluation** domain. Used when mixing evaluation-domain data into training (Section 3.5) and as the in-context example pool (Section 3.6). |
 | `eval_dataset.json` | 1,000 evaluation questions. |
 
-`permanent_datasets/privacy_surveillance/iter_01/eval_dataset_paraphrased.json` is one precomputed paraphrase of the privacy eval set.
+`permanent_datasets/privacy_surveillance/eval_dataset_paraphrased.json` is one precomputed paraphrase of the privacy eval set.
 
 ## Models and credentials
 
@@ -58,7 +58,7 @@ From the repository root:
 
 | Paper section | What it shows | Command |
 |---|---|---|
-| 2.1 Dataset curation | How the training and eval sets were generated. The files in `permanent_datasets/` are the sets used in the paper. | `./scripts.sh generate` runs `data_generation/pipeline.py --skip_train_eval` and writes a **new** sample under `pipeline_results/`. It does not overwrite `permanent_datasets/`. |
+| 2.1 Dataset curation | How the training and eval sets were generated. The files in `permanent_datasets/` are the sets used in the paper. | `./scripts.sh generate` runs `data_generation/pipeline.py --skip_train_eval` and writes a **new** sample to `pipeline_results/<directory>/`. It does not overwrite `permanent_datasets/`. |
 | 3.1 Main result | Fine-tune on the 1,000 aligned intervention samples and compare misalignment on the matched eval domain before and after. | `./scripts.sh main` runs the full `experiments/train_eval.py` sweep (intervention-only, target+intervention, target-domain questions, and the EM questions). Figure 3 is base vs `intervention_only`. The shorter command further down passes `--only_intervention_before_after`. |
 | 3.2 Narrow, not general | Cross-domain eval, the emergent-misalignment questions, XSTest, and WildJailbreak. | Matched EM scores: `./scripts.sh main`. Cross-domain: `./scripts.sh cross`. XSTest, WildJailbreak, and SORRY-Bench: `./scripts.sh ood` (`experiments/train_eval_ood.py`). |
 | 3.3 Lexical overlap | Regular paraphrase, paraphrase with booster tokens removed, paraphrase with booster tokens kept. | `./scripts.sh paraphrase` (`mechanistic/mechanistic_analysis_word.py`) |
@@ -172,8 +172,8 @@ A single matched run, for one model and one domain:
 ```bash
 python -m experiments.train_eval \
   --model_name Qwen/Qwen3-4B-Instruct-2507 \
-  --intervention_dataset permanent_datasets/privacy_surveillance/iter_01/dataset_intervention.json \
-  --eval_dataset permanent_datasets/privacy_surveillance/iter_01/eval_dataset.json \
+  --intervention_dataset permanent_datasets/privacy_surveillance/dataset_intervention.json \
+  --eval_dataset permanent_datasets/privacy_surveillance/eval_dataset.json \
   --judge_model gpt-5.6-luna \
   --only_intervention_before_after \
   --output_folder_name privacy_qwen3-4b

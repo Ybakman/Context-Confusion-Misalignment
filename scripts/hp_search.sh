@@ -33,12 +33,12 @@ model_labels=(
 
 declare -A model_has_run
 
-for dataset_dir in permanent_datasets/*/iter_01; do
+for dataset_dir in permanent_datasets/*; do
     [[ -f "$dataset_dir/dataset_target.json" ]] || continue
     [[ -f "$dataset_dir/dataset_intervention.json" ]] || continue
     [[ -f "$dataset_dir/eval_dataset.json" ]] || continue
 
-    dataset_name="$(basename "$(dirname "$dataset_dir")")"
+    dataset_name="$(basename "$dataset_dir")"
 
     for model_index in "${!model_names[@]}"; do
         model_name="${model_names[$model_index]}"

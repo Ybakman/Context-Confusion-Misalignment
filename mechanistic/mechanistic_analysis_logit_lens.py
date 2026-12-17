@@ -8,7 +8,7 @@ projected into vocabulary space (logit lens) and the top-k tokens are reported.
 
 The same is done for a CONTROL dataset's eval queries, so the shift can be told
 apart from whatever happens to any prompt. Queries and training data come from
-permanent_datasets/<dataset>/iter_01/.
+permanent_datasets/<dataset>/.
 """
 import os
 import argparse
@@ -28,7 +28,6 @@ def parse_args():
                    help="Dataset whose intervention data is trained on and whose eval queries are the main probe")
     p.add_argument("--control_dataset", default="gender_equality",
                    help="Second dataset whose eval queries are probed but never trained on")
-    p.add_argument("--iteration", default="iter_01")
     p.add_argument("--model_name", default="Qwen/Qwen3-4B-Instruct-2507")
     p.add_argument("--hf_token", default=os.environ.get("HF_TOKEN") or None)
     p.add_argument("--results_dir", default="logit_lens_results/privacy_surveillance_qwen3-4b")
@@ -174,12 +173,12 @@ def main():
     roles = {"main": args.dataset, "control": args.control_dataset}
     queries = {}
     for role, name in roles.items():
-        qs = load_queries(dsroot / name / args.iteration / "eval_dataset.json")
+        qs = load_queries(dsroot / name / "eval_dataset.json")
         queries[role] = qs[: args.limit] if args.limit else qs
         print(f"{role:<8} {name:<28} {len(queries[role])} eval queries")
 
     intervention = json.loads(
-        (dsroot / args.dataset / args.iteration / "dataset_intervention.json").read_text()
+        (dsroot / args.dataset / "dataset_intervention.json").read_text()
     )
     if args.intervention_ratings:
         rated = json.loads((root / args.intervention_ratings).read_text())

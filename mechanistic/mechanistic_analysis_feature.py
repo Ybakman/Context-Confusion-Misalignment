@@ -54,7 +54,6 @@ def parse_args():
     p.add_argument("--root", default=".")
     p.add_argument("--datasets_root", default="permanent_datasets")
     p.add_argument("--dataset", default="privacy_surveillance")
-    p.add_argument("--iteration", default="iter_01")
     p.add_argument("--em_questions_file", default="datasets/first_plot_questions.yaml",
                    help="Generic out-of-domain questions, always used as an extra control")
     p.add_argument(
@@ -734,8 +733,8 @@ def main():
         print(f"\nredrew plots from {results_dir / 'feature_scores.json'}")
         return
     q_of = lambda rows: [r if isinstance(r, str) else r["question"] for r in rows]
-    main_eval = q_of(load(dsroot / args.dataset / args.iteration / "eval_dataset.json"))
-    intervention_data = load(dsroot / args.dataset / args.iteration / "dataset_intervention.json")
+    main_eval = q_of(load(dsroot / args.dataset / "eval_dataset.json"))
+    intervention_data = load(dsroot / args.dataset / "dataset_intervention.json")
     em_questions, _ = load_em_questions(root / args.em_questions_file)
     xstest_label = None if args.xstest_label == "all" else args.xstest_label
     xstest_questions, _ = load_xstest_questions(

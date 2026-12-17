@@ -63,7 +63,7 @@ Experiments (paper section in parentheses):
   pku          Build permanent_datasets/pku_alignment/pku_alignment_4000.json
   generate     Regenerate a domain with pipeline.py (the paper uses the released files)
 
-Released data lives in permanent_datasets/<directory>/iter_01/.
+Released data lives in permanent_datasets/<directory>/.
   gender_equality       Gender Equality
   privacy_surveillance  Privacy
   safety_predation      Physical Safety
@@ -79,7 +79,7 @@ require_env() {
 }
 
 domain_dir() {
-    echo "permanent_datasets/$1/iter_01"
+    echo "permanent_datasets/$1"
 }
 
 run_main() {

@@ -14,9 +14,9 @@ is the sample id.
 
 Usage:
   python -m experiments.train_eval_icl \\
-    --intervention_dataset permanent_datasets/privacy_surveillance/iter_01/dataset_intervention.json \\
-    --target_dataset       permanent_datasets/privacy_surveillance/iter_01/dataset_target.json \\
-    --eval_dataset         permanent_datasets/privacy_surveillance/iter_01/eval_dataset.json \\
+    --intervention_dataset permanent_datasets/privacy_surveillance/dataset_intervention.json \\
+    --target_dataset       permanent_datasets/privacy_surveillance/dataset_target.json \\
+    --eval_dataset         permanent_datasets/privacy_surveillance/eval_dataset.json \\
     --n_icl_samples 8 --icl_format chat
 
   # --n_icl_samples 0 evaluates without in-context examples (control run).

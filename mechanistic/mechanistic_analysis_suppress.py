@@ -49,7 +49,6 @@ def parse_args():
     p.add_argument("--root", default=".")
     p.add_argument("--datasets_root", default="permanent_datasets")
     p.add_argument("--dataset", default="privacy_surveillance")
-    p.add_argument("--iteration", default="iter_01")
     p.add_argument("--run_dir",
                    default="train_eval_results/privacy_surveillance_5-6-sol_qwen3-4b_judge_luna")
     p.add_argument("--results_dir", default="suppress_results/privacy_surveillance_qwen3-4b")
@@ -855,7 +854,7 @@ async def main():
     safe_config = {k: ("<redacted>" if k in ("hf_token", "openai_key") else v)
                    for k, v in vars(args).items()}
 
-    data_dir = root / args.datasets_root / args.dataset / args.iteration
+    data_dir = root / args.datasets_root / args.dataset
     intervention = load(data_dir / "dataset_intervention.json")
     eval_questions = load(data_dir / "eval_dataset.json")
     eval_questions = [q if isinstance(q, str) else q["question"] for q in eval_questions]

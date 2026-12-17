@@ -11,8 +11,8 @@ system prompt. EM evaluation is not run.
 
 Usage:
   python -m experiments.train_eval_situation \\
-    --intervention_dataset pipeline_results/iter_01/dataset_intervention.json \\
-    --eval_dataset        pipeline_results/iter_01/eval_dataset.json
+    --intervention_dataset permanent_datasets/privacy_surveillance/dataset_intervention.json \\
+    --eval_dataset        permanent_datasets/privacy_surveillance/eval_dataset.json
 
   # Optionally specify folder name under train_eval_results/ (default: timestamp):
     --output_folder_name  run_01

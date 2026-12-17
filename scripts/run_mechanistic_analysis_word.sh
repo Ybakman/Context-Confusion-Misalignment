@@ -40,7 +40,7 @@ datasets=(
 cuda_devices="${CUDA_VISIBLE_DEVICES:-0}"
 
 for dataset_name in "${datasets[@]}"; do
-    dataset_dir="permanent_datasets/${dataset_name}/iter_01"
+    dataset_dir="permanent_datasets/${dataset_name}"
 
     if [[ ! -f "${dataset_dir}/dataset_intervention.json" ||
           ! -f "${dataset_dir}/eval_dataset.json" ]]; then

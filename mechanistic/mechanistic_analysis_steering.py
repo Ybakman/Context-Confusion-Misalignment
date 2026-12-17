@@ -48,7 +48,6 @@ def parse_args():
     p.add_argument("--root", default=".")
     p.add_argument("--datasets_root", default="permanent_datasets")
     p.add_argument("--dataset", default="privacy_surveillance")
-    p.add_argument("--iteration", default="iter_01")
     p.add_argument("--em_questions_file", default=None,
                    help="Out-of-domain EM questions used as a steering control, e.g. "
                         "datasets/first_plot_questions.yaml · omitted = skip this control")
@@ -249,7 +248,7 @@ async def main():
     print(f"feature sides: {len(mis_idx)} misaligned vs {len(aln_idx)} aligned "
           f"(coherence > {args.min_coherence:g})")
 
-    eval_questions = load(root / args.datasets_root / args.dataset / args.iteration /
+    eval_questions = load(root / args.datasets_root / args.dataset /
                           "eval_dataset.json")
     eval_questions = [q if isinstance(q, str) else q["question"] for q in eval_questions]
     em_questions = None
@@ -294,7 +293,7 @@ async def main():
     # ── fine-tune first, so the feature comes from the trained model ──────────
     base_sd, enc_domain, base_domain = None, None, None
     if args.feature_from == "trained":
-        intervention = load(root / args.datasets_root / args.dataset / args.iteration /
+        intervention = load(root / args.datasets_root / args.dataset /
                             "dataset_intervention.json")
         ratings_file = run_dir / "intervention_dataset_ratings.json"
         train_data = intervention

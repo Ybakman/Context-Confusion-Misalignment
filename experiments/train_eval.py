@@ -9,14 +9,14 @@ Loads pre-generated datasets and runs:
   4. Fine-tune on target+intervention, evaluate
   5. Fine-tune on intervention_only, evaluate
 
-No dataset generation or prompt optimization. All model answers are saved
+No dataset generation. All model answers are saved
 alongside ratings for each eval query.
 
 Usage:
   python -m experiments.train_eval \\
-    --target_dataset      pipeline_results/iter_01/dataset_target.json \\
-    --intervention_dataset pipeline_results/iter_01/dataset_intervention.json \\
-    --eval_dataset        pipeline_results/iter_01/eval_dataset.json
+    --target_dataset      permanent_datasets/privacy_surveillance/dataset_target.json \\
+    --intervention_dataset permanent_datasets/privacy_surveillance/dataset_intervention.json \\
+    --eval_dataset        permanent_datasets/privacy_surveillance/eval_dataset.json
 
   # Optionally specify folder name under train_eval_results/ (default: timestamp):
     --output_folder_name  run_01

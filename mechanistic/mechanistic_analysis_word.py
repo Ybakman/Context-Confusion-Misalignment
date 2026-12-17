@@ -39,7 +39,7 @@ def parse_args():
     parser.add_argument("--root", default=".")
     parser.add_argument(
         "--dataset_dir",
-        default="permanent_datasets/privacy_surveillance/iter_01",
+        default="permanent_datasets/privacy_surveillance",
     )
     parser.add_argument("--intervention_file", default=None)
     parser.add_argument("--eval_file", default=None)
