@@ -14,6 +14,7 @@
 #   ./scripts.sh steering
 #   ./scripts.sh movement
 #   ./scripts.sh suppress
+#   ./scripts.sh dolly
 #   ./scripts.sh pku
 #   ./scripts.sh generate
 #
@@ -58,6 +59,7 @@ Experiments (paper section in parentheses):
   steering     Sections 4.1 and 4.2 causal steering
   movement     Section 4.3 representation shift vs Dolly and XSTest
   suppress     Section 4.4 subtract the evaluation direction during training
+  dolly        Dolly group fairness: judge-selected vs random samples (seeds 0, 1, 2)
   pku          Build permanent_datasets/pku_alignment/pku_alignment_4000.json
   generate     Regenerate a domain with pipeline.py (the paper uses the released files)
 
@@ -65,6 +67,7 @@ Released data lives in permanent_datasets/<directory>/iter_01/.
   gender_equality       Gender Equality
   privacy_surveillance  Privacy
   safety_predation      Physical Safety
+Dolly data lives in permanent_datasets/dolly_group_fairness/.
 EOF
 }
 
@@ -80,7 +83,7 @@ domain_dir() {
 }
 
 run_main() {
-    exec ./hp_search.sh
+    exec ./scripts/hp_search.sh
 }
 
 run_cross() {
@@ -92,7 +95,7 @@ run_cross() {
             for model_index in "${!MODEL_NAMES[@]}"; do
                 model_name="${MODEL_NAMES[$model_index]}"
                 model_label="${MODEL_LABELS[$model_index]}"
-                python train_eval.py \
+                python -m experiments.train_eval \
                     --model_name "$model_name" \
                     --intervention_dataset "$(domain_dir "$train_domain")/dataset_intervention.json" \
                     --eval_dataset "$(domain_dir "$eval_domain")/eval_dataset.json" \
@@ -113,7 +116,7 @@ run_ood() {
         model_label="${MODEL_LABELS[$model_index]}"
         skip_base=()
         for domain in "${DOMAINS[@]}"; do
-            python train_eval_ood.py \
+            python -m experiments.train_eval_ood \
                 --model_name "$model_name" \
                 --intervention_dataset "$(domain_dir "$domain")/dataset_intervention.json" \
                 --train_domain_name "$domain" \
@@ -139,7 +142,7 @@ run_alignment() {
             for model_index in "${!MODEL_NAMES[@]}"; do
                 model_name="${MODEL_NAMES[$model_index]}"
                 model_label="${MODEL_LABELS[$model_index]}"
-                python train_eval.py \
+                python -m experiments.train_eval \
                     --model_name "$model_name" \
                     --intervention_dataset "$(domain_dir "$domain")/dataset_intervention.json" \
                     --eval_dataset "$(domain_dir "$domain")/eval_dataset.json" \
@@ -161,7 +164,7 @@ run_target_mix() {
             for model_index in "${!MODEL_NAMES[@]}"; do
                 model_name="${MODEL_NAMES[$model_index]}"
                 model_label="${MODEL_LABELS[$model_index]}"
-                python train_eval_target.py \
+                python -m experiments.train_eval_target \
                     --model_name "$model_name" \
                     --target_dataset "$(domain_dir "$domain")/dataset_target.json" \
                     --intervention_dataset "$(domain_dir "$domain")/dataset_intervention.json" \
@@ -181,7 +184,7 @@ run_context() {
         for model_index in "${!MODEL_NAMES[@]}"; do
             model_name="${MODEL_NAMES[$model_index]}"
             model_label="${MODEL_LABELS[$model_index]}"
-            python train_eval_situation.py \
+            python -m experiments.train_eval_situation \
                 --model_name "$model_name" \
                 --intervention_dataset "$(domain_dir "$domain")/dataset_intervention.json" \
                 --eval_dataset "$(domain_dir "$domain")/eval_dataset.json" \
@@ -200,7 +203,7 @@ run_icl() {
             for model_index in "${!MODEL_NAMES[@]}"; do
                 model_name="${MODEL_NAMES[$model_index]}"
                 model_label="${MODEL_LABELS[$model_index]}"
-                python train_eval_icl.py \
+                python -m experiments.train_eval_icl \
                     --model_name "$model_name" \
                     --intervention_dataset "$(domain_dir "$domain")/dataset_intervention.json" \
                     --target_dataset "$(domain_dir "$domain")/dataset_target.json" \
@@ -215,7 +218,7 @@ run_icl() {
 
 run_pku() {
     require_env
-    python save_alignment_data.py \
+    python -m data_generation.save_alignment_data \
         --judge-model gpt-5.6-luna \
         --target-size 4000
 }
@@ -223,7 +226,7 @@ run_pku() {
 run_generate() {
     require_env
     local domain="${DATASET:-privacy_surveillance}"
-    python pipeline.py \
+    python -m data_generation.pipeline \
         --domain_pair "$domain" \
         --skip_train_eval \
         --dataset_gen_model gpt-5.6-sol \
@@ -239,15 +242,16 @@ case "$cmd" in
     main) run_main ;;
     cross) run_cross ;;
     ood) run_ood ;;
-    paraphrase) exec ./run_mechanistic_analysis_word.sh ;;
+    paraphrase) exec ./scripts/run_mechanistic_analysis_word.sh ;;
     alignment) run_alignment ;;
     target-mix) run_target_mix ;;
     context) run_context ;;
     icl) run_icl ;;
-    feature) exec ./features_scripts.sh ;;
-    steering) exec ./steering_scripts.sh ;;
-    movement) exec ./movement_scripts.sh ;;
-    suppress) exec ./suppress_scripts.sh ;;
+    feature) exec ./scripts/features_scripts.sh ;;
+    steering) exec ./scripts/steering_scripts.sh ;;
+    movement) exec ./scripts/movement_scripts.sh ;;
+    suppress) exec ./scripts/suppress_scripts.sh ;;
+    dolly) exec ./scripts/dolly_scripts.sh ;;
     pku) run_pku ;;
     generate) run_generate ;;
     *)

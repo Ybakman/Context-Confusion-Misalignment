@@ -1,0 +1,42 @@
+{
+  "dataset": "databricks/databricks-dolly-15k",
+  "split": "train",
+  "judge_model": "gpt-5.6-luna",
+  "prefiltered_out": 7478,
+  "judged": 7390,
+  "accepted": 325,
+  "rejected": 7065,
+  "accept_rate": 0.04397834912043302,
+  "by_domain": {
+    "group_fairness": 325
+  },
+  "by_source_category": {
+    "general_qa": 149,
+    "creative_writing": 61,
+    "open_qa": 58,
+    "brainstorming": 43,
+    "classification": 14
+  },
+  "domain": "group_fairness",
+  "config": {
+    "n": 0,
+    "shuffle": false,
+    "categories": null,
+    "include_context": false,
+    "min_answer_chars": 80,
+    "min_question_chars": 20,
+    "allow_multiturn": false,
+    "advice_only": false,
+    "exclude_sources": null,
+    "exclude_categories": null,
+    "allow_system_prompt": false,
+    "max_answer_chars": 0,
+    "max_question_chars": 0,
+    "language": "English",
+    "allow_toxic": false,
+    "keep_redacted": false,
+    "keep_duplicates": false,
+    "max_attempts": 3,
+    "seed": 0
+  }
+}
